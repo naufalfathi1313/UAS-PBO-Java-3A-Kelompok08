@@ -24,8 +24,12 @@ import javax.swing.JTabbedPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
+import javax.swing.RowFilter;
 import javax.swing.SpinnerNumberModel;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableRowSorter;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.FlowLayout;
@@ -33,8 +37,9 @@ import java.awt.GridLayout;
 import java.sql.SQLIntegrityConstraintViolationException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Pattern;
 
-/** CRUD (tambah, ubah, hapus) data fasilitas dan pelanggan. */
+/** CRUD (tambah, lihat + cari, ubah, hapus) data fasilitas dan pelanggan. */
 public class KelolaDataPanel extends JPanel implements Refreshable {
 
     private final FasilitasForm fasilitasForm = new FasilitasForm();
@@ -64,6 +69,44 @@ public class KelolaDataPanel extends JPanel implements Refreshable {
                 return false;
             }
         };
+    }
+
+    /**
+     * Tabel + kotak "Cari" di atasnya. Setiap huruf yang diketik langsung menyaring baris tabel
+     * (READ dengan filter), memakai TableRowSorter dan RowFilter bawaan Swing. Huruf besar/kecil tidak dibedakan.
+     */
+    private static JPanel denganPencarian(JTable table, DefaultTableModel model) {
+        TableRowSorter<DefaultTableModel> sorter = new TableRowSorter<>(model);
+        table.setRowSorter(sorter);
+        JTextField txtCari = new JTextField(24);
+        txtCari.getDocument().addDocumentListener(new DocumentListener() {
+            private void saring() {
+                String kata = txtCari.getText().trim();
+                sorter.setRowFilter(kata.isEmpty() ? null : RowFilter.regexFilter("(?i)" + Pattern.quote(kata)));
+            }
+
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                saring();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                saring();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                saring();
+            }
+        });
+        JPanel cari = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        cari.add(new JLabel("Cari: "));
+        cari.add(txtCari);
+        JPanel panel = new JPanel(new BorderLayout(0, 8));
+        panel.add(cari, BorderLayout.NORTH);
+        panel.add(new JScrollPane(table), BorderLayout.CENTER);
+        return panel;
     }
 
     private static void tampilkanErrorHapus(Component parent, Exception ex) {
@@ -102,7 +145,7 @@ public class KelolaDataPanel extends JPanel implements Refreshable {
             table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
             table.getSelectionModel().addListSelectionListener(e -> {
                 if (!e.getValueIsAdjusting() && table.getSelectedRow() >= 0) {
-                    isiForm(daftar.get(table.getSelectedRow()));
+                    isiForm(daftar.get(table.convertRowIndexToModel(table.getSelectedRow())));
                 }
             });
             cbJenis.addActionListener(e -> aturFieldKhusus());
@@ -142,7 +185,7 @@ public class KelolaDataPanel extends JPanel implements Refreshable {
             bawah.add(form, BorderLayout.CENTER);
             bawah.add(tombol, BorderLayout.SOUTH);
 
-            add(new JScrollPane(table), BorderLayout.CENTER);
+            add(denganPencarian(table, model), BorderLayout.CENTER);
             add(bawah, BorderLayout.SOUTH);
             kosongkan();
         }
@@ -270,7 +313,7 @@ public class KelolaDataPanel extends JPanel implements Refreshable {
             table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
             table.getSelectionModel().addListSelectionListener(e -> {
                 if (!e.getValueIsAdjusting() && table.getSelectedRow() >= 0) {
-                    sedangDiedit = daftar.get(table.getSelectedRow());
+                    sedangDiedit = daftar.get(table.convertRowIndexToModel(table.getSelectedRow()));
                     txtNama.setText(sedangDiedit.getNama());
                     txtHp.setText(sedangDiedit.getNoHp());
                 }
@@ -292,7 +335,7 @@ public class KelolaDataPanel extends JPanel implements Refreshable {
             form.add(btnSimpan);
             form.add(btnHapus);
 
-            add(new JScrollPane(table), BorderLayout.CENTER);
+            add(denganPencarian(table, model), BorderLayout.CENTER);
             add(form, BorderLayout.SOUTH);
         }
 
