@@ -3,7 +3,24 @@
 Aplikasi desktop **Java Swing + MySQL** untuk mengelola penyewaan meja kerja, ruang meeting, dan PC gaming.
 Tugas UAS **Pemrograman Berorientasi Objek (SYS61516)**, Fakultas Ilmu Komputer, Universitas Singaperbangsa Karawang.
 
-**Kelompok 8:** Salwa & Fathir
+**Tema UAS:** Tema 5, Sistem Manajemen Co-Working Space & Rental PC Gaming
+**Dosen pengampu:** Taufik Ridwan · Program Studi Sistem Informasi · Semester Gasal 2026/2027
+
+**Kelompok 8**
+
+| Nama | NIM |
+|---|---|
+| Salwa Khalipa | 2510631250013 |
+| Naufal Fathir Hidayat | 2510631250073 |
+
+**Teknologi:** JDK 17 (atau lebih baru), Maven 3.9, MySQL 8.0 / MariaDB 10.6+ (XAMPP juga bisa), Swing + FlatLaf.
+
+| Dokumen | Lokasi |
+|---|---|
+| Laporan akhir (PDF) | [docs/Laporan-UAS-PBO-Kelompok8.pdf](docs/Laporan-UAS-PBO-Kelompok8.pdf) |
+| Class Diagram UML (resolusi tinggi) | [docs/uml/class-diagram.png](docs/uml/class-diagram.png) · [SVG](docs/uml/class-diagram.svg) · [sumber PlantUML](docs/uml/class-diagram.puml) |
+| Database | [database/workspace_db.sql](database/workspace_db.sql) |
+| Aplikasi siap jalan | [release/workspace-rental.jar](release/workspace-rental.jar) |
 
 ![Dashboard](docs/screenshots/1-Dashboard.png)
 
@@ -18,7 +35,7 @@ Tugas UAS **Pemrograman Berorientasi Objek (SYS61516)**, Fakultas Ilmu Komputer,
 | Timer durasi | Tab Sesi Aktif: check-in booking, durasi dan biaya berjalan setiap detik, struk saat selesai |
 | Bayar via QR | Saat **Selesai & Bayar**, aplikasi menampilkan QR. Pelanggan scan pakai HP, menekan **Ya**, dan layar kasir ter-update sendiri. Bisa juga bayar tunai (simulasi, tanpa uang sungguhan) |
 | Rekap + grafik | Angka ringkasan, grafik pendapatan per hari & per jenis (Java2D, ada tooltip saat mouse di atas batang), dan tabel detail |
-| Kelola data | Tambah / ubah / hapus fasilitas dan pelanggan |
+| Kelola data (CRUD) | Tambah / lihat / ubah / hapus fasilitas dan pelanggan, plus kotak **Cari** yang menyaring tabel saat mengetik |
 | Tampilan | Tema gelap ala gaming (FlatLaf + font Inter), menu samping, kartu dengan sudut bulat |
 
 ![Rekap](docs/screenshots/5-Rekap.png)
@@ -101,6 +118,13 @@ Untuk melihat isi tabel tanpa phpMyAdmin, pakai extension VS Code **"MySQL" (Wei
 > Kalau setting kalian berbeda, ubah konstanta di `src/main/java/id/unsika/workspace/db/Koneksi.java`.
 
 ### 3. Jalankan aplikasi
+**Cara tercepat (tanpa build):** setelah database siap, jalankan jar yang sudah jadi:
+```bash
+java -jar release/workspace-rental.jar
+```
+Login dengan `admin` / `admin123`.
+
+**Dari source code:**
 - Buka folder project ini di VS Code, tunggu Maven selesai mengunduh dependency.
 - Buka `src/main/java/id/unsika/workspace/App.java`, klik **Run**.
 - Atau lewat terminal: `mvn compile exec:java`
@@ -124,7 +148,8 @@ src/main/java/id/unsika/workspace/
 ├── ui/                 tampilan Java Swing (Login, Dashboard, Jadwal, Walk-in, Sesi Aktif, Dialog Bayar + QR, Rekap, Kelola Data, Tema)
 └── util/Format.java    format Rupiah, durasi, tanggal
 database/workspace_db.sql   struktur tabel + data contoh
-docs/                       desain dan screenshot
+docs/                       laporan PDF, class diagram UML (docs/uml), desain, screenshot
+release/workspace-rental.jar  aplikasi siap jalan (java -jar)
 web/                        showcase + halaman bayar QR (Vercel)
 src/main/resources/kasir/   halaman kasir versi web
 Dockerfile                  untuk menjalankan versi web di Render

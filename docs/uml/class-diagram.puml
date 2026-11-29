@@ -1,0 +1,365 @@
+@startuml class-diagram
+' Class Diagram aplikasi Working Space & Rental PC Gaming (UAS PBO Kelompok 8)
+' Notasi visibilitas: - private, # protected, + public, ~ package
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam classFontStyle bold
+skinparam packageStyle frame
+skinparam linetype ortho
+left to right direction
+hide empty members
+
+package "id.unsika.workspace.model" {
+  interface Bookable <<interface>> {
+    + bisaDipesan() : boolean
+    + tandaiDipakai() : void
+    + tandaiTersedia() : void
+  }
+  abstract class Fasilitas {
+    - id : int
+    - kode : String
+    - nama : String
+    - tarifPerJam : double
+    - status : StatusFasilitas
+    # Fasilitas(id : int, kode : String, nama : String, tarifPerJam : double, status : StatusFasilitas)
+    + {abstract} hitungBiaya(menit : long) : double
+    + {abstract} getJenis() : JenisFasilitas
+    + {abstract} getInfoTambahan() : String
+    # hitungPerBlok(menit : long, menitPerBlok : int) : double
+    + bisaDipesan() : boolean
+    + tandaiDipakai() : void
+    + tandaiTersedia() : void
+    + getId() : int
+    + setId(id : int) : void
+    + getKode() : String
+    + setKode(kode : String) : void
+    + getNama() : String
+    + setNama(nama : String) : void
+    + getTarifPerJam() : double
+    + setTarifPerJam(tarif : double) : void
+    + getStatus() : StatusFasilitas
+    + setStatus(status : StatusFasilitas) : void
+    + toString() : String
+  }
+  class MejaDesk {
+    + {static} MENIT_PER_BLOK : int
+    - adaStopKontak : boolean
+    + MejaDesk(id, kode, nama, tarif, status, adaStopKontak : boolean)
+    + hitungBiaya(menit : long) : double
+    + getJenis() : JenisFasilitas
+    + getInfoTambahan() : String
+    + isAdaStopKontak() : boolean
+    + setAdaStopKontak(ada : boolean) : void
+  }
+  class MeetingRoom {
+    + {static} MENIT_PER_BLOK : int
+    - kapasitas : int
+    + MeetingRoom(id, kode, nama, tarif, status, kapasitas : int)
+    + hitungBiaya(menit : long) : double
+    + getJenis() : JenisFasilitas
+    + getInfoTambahan() : String
+    + getKapasitas() : int
+    + setKapasitas(kapasitas : int) : void
+  }
+  class PCGaming {
+    + {static} MENIT_PER_BLOK : int
+    - spesifikasi : String
+    - tipe : TipePC
+    + PCGaming(id, kode, nama, tarif, status, spesifikasi : String, tipe : TipePC)
+    + hitungBiaya(menit : long) : double
+    + getJenis() : JenisFasilitas
+    + getInfoTambahan() : String
+    + getSpesifikasi() : String
+    + setSpesifikasi(s : String) : void
+    + getTipe() : TipePC
+    + setTipe(tipe : TipePC) : void
+  }
+  class Pelanggan {
+    - id : int
+    - nama : String
+    - noHp : String
+    + Pelanggan(id : int, nama : String, noHp : String)
+    + getId() : int
+    + setId(id : int) : void
+    + getNama() : String
+    + setNama(nama : String) : void
+    + getNoHp() : String
+    + setNoHp(noHp : String) : void
+    + toString() : String
+  }
+  class Pemesanan {
+    - id : int
+    - pelanggan : Pelanggan
+    - fasilitas : Fasilitas
+    - waktuPesan : LocalDateTime
+    - jadwalMulai : LocalDateTime
+    - jadwalSelesai : LocalDateTime
+    - waktuMulai : LocalDateTime
+    - waktuSelesai : LocalDateTime
+    - totalBiaya : double
+    - status : StatusPemesanan
+    + Pemesanan(pelanggan : Pelanggan, fasilitas : Fasilitas)
+    + Pemesanan(pelanggan, fasilitas, jadwalMulai : LocalDateTime, jadwalSelesai : LocalDateTime)
+    + Pemesanan(id, pelanggan, fasilitas, waktuPesan, jadwalMulai, jadwalSelesai, waktuMulai, waktuSelesai, totalBiaya, status)
+    + mulai(waktu : LocalDateTime) : void
+    + selesaikan(waktu : LocalDateTime) : void
+    + batalkan() : void
+    + punyaJadwal() : boolean
+    + bentrokDengan(mulai : LocalDateTime, selesai : LocalDateTime) : boolean
+    + getEstimasiBiaya() : double
+    + getDurasiDetik() : long
+    + durasiDetikSampai(akhir : LocalDateTime) : long
+    + getDurasiMenit() : long
+    + getBiayaSementara() : double
+    + biayaSampai(akhir : LocalDateTime) : double
+    - {static} keMenit(detik : long) : long
+    + getId() : int
+    + getPelanggan() : Pelanggan
+    + getFasilitas() : Fasilitas
+    + getTotalBiaya() : double
+    + getStatus() : StatusPemesanan
+  }
+  enum JenisFasilitas <<enumeration>> {
+    MEJA
+    MEETING
+    PC
+    - label : String
+    + getLabel() : String
+  }
+  enum StatusFasilitas <<enumeration>> {
+    TERSEDIA
+    DIPESAN
+    DIPAKAI
+    MAINTENANCE
+  }
+  enum StatusPemesanan <<enumeration>> {
+    DIPESAN
+    AKTIF
+    SELESAI
+    DIBATALKAN
+  }
+  enum TipePC <<enumeration>> {
+    REGULER
+    VIP
+  }
+}
+
+package "id.unsika.workspace.db" {
+  class Koneksi <<singleton>> {
+    - {static} URL : String
+    - {static} USER : String
+    - {static} PASSWORD : String
+    - {static} connection : Connection
+    - Koneksi()
+    + {static} get() : Connection
+  }
+}
+
+package "id.unsika.workspace.dao" {
+  interface "Dao<T>" as Dao <<interface>> {
+    + semua() : List<T>
+    + cariById(id : int) : T
+    + simpan(data : T) : void
+    + hapus(id : int) : void
+  }
+  class FasilitasDao {
+    + semua() : List<Fasilitas>
+    + tersedia() : List<Fasilitas>
+    + cariById(id : int) : Fasilitas
+    + simpan(f : Fasilitas) : void
+    + updateStatus(id : int, status : StatusFasilitas) : void
+    + hapus(id : int) : void
+    - map(rs : ResultSet) : Fasilitas
+  }
+  class PelangganDao {
+    + semua() : List<Pelanggan>
+    + cariById(id : int) : Pelanggan
+    + simpan(p : Pelanggan) : void
+    + hapus(id : int) : void
+    - map(rs : ResultSet) : Pelanggan
+  }
+  class PemesananDao {
+    - fasilitasDao : FasilitasDao
+    - pelangganDao : PelangganDao
+    + semua() : List<Pemesanan>
+    + berjalan() : List<Pemesanan>
+    + rekap(dari : LocalDate, sampai : LocalDate) : List<Pemesanan>
+    + jadwalPada(tanggal : LocalDate) : List<Pemesanan>
+    + adaBentrok(fasilitasId : int, mulai : LocalDateTime, selesai : LocalDateTime) : boolean
+    + fasilitasDipesanSekarang() : Set<Integer>
+    + cariById(id : int) : Pemesanan
+    + simpan(p : Pemesanan) : void
+    + hapus(id : int) : void
+    - query(sql : String, params : Object...) : List<Pemesanan>
+  }
+  class UserDao {
+    + login(username : String, password : String) : String
+  }
+}
+
+package "id.unsika.workspace.service" {
+  class PemesananService {
+    + {static} JAM_BUKA : int
+    + {static} JAM_TUTUP : int
+    - pemesananDao : PemesananDao
+    - fasilitasDao : FasilitasDao
+    + pesanJadwal(pelanggan, fasilitas, mulai : LocalDateTime, selesai : LocalDateTime) : Pemesanan
+    + mulaiSekarang(pelanggan : Pelanggan, fasilitas : Fasilitas) : Pemesanan
+    + checkIn(p : Pemesanan) : void
+    + selesaikan(p : Pemesanan, waktuSelesai : LocalDateTime) : void
+    + batalkan(p : Pemesanan) : void
+    - simpan(p : Pemesanan) : void
+    - ambilTerbaru(f : Fasilitas) : Fasilitas
+  }
+  class PembayaranQr {
+    - {static} HALAMAN : String
+    - {static} PERANTARA : String
+    - {static} HTTP : HttpClient
+    - kode : String
+    + getKode() : String
+    + link(fasilitas : String, pelanggan : String, durasi : String, total : double) : String
+    + cekStatus() : Status
+    + {static} adaInternet() : boolean
+    ~ {static} bacaStatus(isi : String) : Status
+  }
+  enum "PembayaranQr.Status" as Status <<enumeration>> {
+    MENUNGGU
+    LUNAS
+    DITOLAK
+  }
+  class Struk {
+    + {static} FOLDER : File
+    + {static} teks(p : Pemesanan, metode : String) : String
+    + {static} simpanPdf(p : Pemesanan, metode : String) : File
+    + {static} linkWa(noHp : String, teks : String) : String
+  }
+}
+
+package "id.unsika.workspace.ui" {
+  interface Refreshable <<interface>> {
+    + refresh() : void
+  }
+  class LoginFrame {
+    - txtUsername : JTextField
+    - txtPassword : JPasswordField
+    - userDao : UserDao
+    - login() : void
+  }
+  class MainFrame {
+    - kartu : CardLayout
+    - isi : JPanel
+    + MainFrame(namaUser : String)
+    - buka(h : Halaman) : void
+  }
+  class DashboardPanel {
+    - fasilitasDao : FasilitasDao
+    - pemesananDao : PemesananDao
+    - filter : JenisFasilitas
+    + refresh() : void
+  }
+  class JadwalPanel {
+    - service : PemesananService
+    - jamDipilih : TreeSet<Integer>
+    + refresh() : void
+    - konfirmasi() : void
+  }
+  class PemesananPanel {
+    - service : PemesananService
+    - cbFasilitas : JComboBox<Fasilitas>
+    + refresh() : void
+    - mulai() : void
+  }
+  class SesiAktifPanel {
+    - pemesananDao : PemesananDao
+    - service : PemesananService
+    - table : JTable
+    + refresh() : void
+  }
+  class RekapPanel {
+    - pemesananDao : PemesananDao
+    - model : DefaultTableModel
+    + refresh() : void
+  }
+  class KelolaDataPanel {
+    - fasilitasForm : FasilitasForm
+    - pelangganForm : PelangganForm
+    + refresh() : void
+    - {static} denganPencarian(table : JTable, model : DefaultTableModel) : JPanel
+  }
+  class DialogBayar {
+    - pemesanan : Pemesanan
+    - service : PemesananService
+    - waktuTagih : LocalDateTime
+    - qr : PembayaranQr
+    - timer : Timer
+    - pekerja : SwingWorker<Status, Void>
+    + getMetode() : String
+    - cekStatus() : void
+    - lunas(caraBayar : String) : void
+  }
+  class PanelQr {
+    - kotak : BitMatrix
+    # paintComponent(g : Graphics) : void
+  }
+}
+
+package "javax.swing" {
+  class JFrame
+  class JPanel
+  class JDialog
+  class JComponent
+}
+
+' ===== Generalisasi (extends) dan realisasi (implements) =====
+Fasilitas ..|> Bookable
+MejaDesk --|> Fasilitas
+MeetingRoom --|> Fasilitas
+PCGaming --|> Fasilitas
+FasilitasDao ..|> Dao : <<bind>> T=Fasilitas
+PelangganDao ..|> Dao : <<bind>> T=Pelanggan
+PemesananDao ..|> Dao : <<bind>> T=Pemesanan
+LoginFrame --|> JFrame
+MainFrame --|> JFrame
+DialogBayar --|> JDialog
+PanelQr --|> JComponent
+DashboardPanel --|> JPanel
+JadwalPanel --|> JPanel
+PemesananPanel --|> JPanel
+SesiAktifPanel --|> JPanel
+RekapPanel --|> JPanel
+KelolaDataPanel --|> JPanel
+DashboardPanel ..|> Refreshable
+JadwalPanel ..|> Refreshable
+PemesananPanel ..|> Refreshable
+SesiAktifPanel ..|> Refreshable
+RekapPanel ..|> Refreshable
+KelolaDataPanel ..|> Refreshable
+
+' ===== Asosiasi / agregasi / komposisi =====
+Pemesanan "0..*" o--> "1" Pelanggan : pelanggan
+Pemesanan "0..*" o--> "1" Fasilitas : fasilitas
+Pemesanan --> StatusPemesanan
+Fasilitas --> StatusFasilitas
+Fasilitas ..> JenisFasilitas
+PCGaming --> TipePC
+PemesananDao *--> "1" FasilitasDao
+PemesananDao *--> "1" PelangganDao
+PemesananService *--> "1" PemesananDao
+PemesananService *--> "1" FasilitasDao
+PembayaranQr ..> Status
+MainFrame "1" *--> "6" Refreshable : halaman
+DialogBayar *--> "1" PembayaranQr
+DialogBayar --> "1" PemesananService
+DialogBayar --> "1" Pemesanan
+DialogBayar ..> PanelQr
+LoginFrame *--> UserDao
+SesiAktifPanel ..> DialogBayar
+SesiAktifPanel ..> Struk
+FasilitasDao ..> Koneksi
+PelangganDao ..> Koneksi
+PemesananDao ..> Koneksi
+UserDao ..> Koneksi
+@enduml
