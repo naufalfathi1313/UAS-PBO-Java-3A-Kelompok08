@@ -6,14 +6,25 @@ Tugas UAS **Pemrograman Berorientasi Objek (SYS61516)**, Fakultas Ilmu Komputer,
 **Tema UAS:** Tema 5, Sistem Manajemen Co-Working Space & Rental PC Gaming
 **Dosen pengampu:** Taufik Ridwan · Program Studi Sistem Informasi · Semester Gasal 2026/2027
 
-**Kelompok 8**
+**Kelas 3A · Kelompok 08**
 
 | Nama | NIM |
 |---|---|
 | Salwa Khalipa | 2510631250013 |
 | Naufal Fathir Hidayat | 2510631250073 |
 
-**Teknologi:** JDK 17 (atau lebih baru), Maven 3.9, MySQL 8.0 / MariaDB 10.6+ (XAMPP juga bisa), Swing + FlatLaf.
+## Deskripsi
+
+Aplikasi kasir untuk tempat co-working sekaligus rental PC gaming. Kasir bisa melihat status setiap meja, ruang meeting, dan PC secara *real-time*, mencatat booking per jam atau pelanggan *walk-in*, menjalankan timer durasi pemakaian, menghitung biaya otomatis sesuai tarif tiap jenis fasilitas, menerima pembayaran (tunai atau QR simulasi), dan melihat rekap pendapatan. Semua data disimpan di MySQL melalui JDBC.
+
+## Versi yang Dipakai
+
+| Komponen | Versi |
+|---|---|
+| JDK | 17 atau lebih baru (kode dikompilasi untuk Java 17, dikembangkan dengan JDK 25) |
+| DBMS | MySQL 8.0 (atau MariaDB 10.6+ bawaan XAMPP), driver mysql-connector-j 8.4.0 |
+| Build tool | Maven 3.9 |
+| Library GUI | Java Swing + FlatLaf |
 
 | Dokumen | Lokasi |
 |---|---|
